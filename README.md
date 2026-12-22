@@ -8,19 +8,10 @@ aligned to the gel.
 ## Install
 
 pagegel needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
-have it, install it with `brew install python@3.12` or from
+have it, install it with `brew install python@3.12` (for MacOS) or from
 [python.org](https://www.python.org/downloads/).
 
-Get the code. The repository is private, so sign in to GitHub first
-(`gh auth login`) with an account that has access:
-
-```bash
-gh repo clone aeashmar/pagegel
-```
-
-There is nothing else to install by hand: the first launch sets up what pagegel
-needs in a `.venv` folder beside the code. That takes about a minute and requires
-an internet connection.
+Download the project files from GitHub, then launch the program (see below).
 
 ## Launch
 
@@ -37,9 +28,6 @@ Or from a terminal, in the `pagegel` folder:
 If the browser does not open, go to the address shown in the Terminal window,
 normally <http://127.0.0.1:8790>. Gels are analyzed on your computer and are not
 uploaded anywhere.
-
-**Update** to the latest version with `git pull` in the same folder, then launch
-again.
 
 ### With conda
 
@@ -127,19 +115,10 @@ Add `--flip-gel` or `--flip-ladder` to `run` to mirror an image.
 
 ## Method
 
-The calculation is that of `example_data/SDS-PAGE_densitometry.ipynb`: average
-across the lane, Hampel filter for dust, rolling background (6 mm), cubic fit of
-log10(MW) against distance, and integration over distance between boundaries that
-move to the nearest valley (within 1 mm).
+Band intensities are measured as an average across the lane, with an optional Hampel filter for dust, rolling background, and fit of log10(MW) vs. distance. This program has been tested against gels analyzed using ImageJ and, when given the same pixel columns and marker positions, returns the ImageJ profiles within 0.06 points (see `tests/test_example.py`). Other features are as follows:
 
-- **Agreement.** Given the same pixel columns and marker positions, it returns the
-  ImageJ profiles exactly and the notebook's percentages within 0.06 points
-  (`tests/test_example.py`). Averaging the lane's width instead of one pixel
-  column changes them by up to about 1.6 points in the example.
-- **Accuracy.** On synthetic gels, fractions are within about 2 points of the
-  truth. The background follows the lower edge of the noise, which slightly
-  favors small bands.
-- **Saturation.** Where a band reaches the detector's limit, its peak is estimated by
+
+- **Oversaturation Estimate:** When a band reaches the detector's limit, its peak is estimated by
   fitting a split Gaussian (a separate width on each side, since bands tail) to the
   unsaturated rows. The lane is flagged, the estimate is drawn dashed, and the
   measured percentages are reported beside it. Unsaturated lanes of the example,
@@ -147,11 +126,11 @@ move to the nearest valley (within 1 mm).
   within 0.7 points and areas within 3%; uncorrected, they are off by up to 10
   points. If more than about half the height is missing, the estimate is marked
   rough; if the sides do not determine the band, none is given. Assumes that
-  intensity is proportional to protein up to the limit. For a result that matters,
-  use a shorter exposure. Switch it off under **Analysis settings**.
-- **Ladder detection.** Candidate bands are chosen by height and by how smoothly
+  intensity is proportional to protein up to the limit. For a result that matters (e.g. for publication data),
+  collect an image with a shorter exposure. Can be toggled off under **Analysis settings**.
+- **Automatic ladder detection:** Candidate bands are chosen by height and by how smoothly
   their spacing changes down the gel.
-- **Alignment.** Shift, rotation and scale maximize the correlation between the
+- **Alignment:** Shift, rotation and scale maximize the correlation between the
   ladder image and the faint light bands; shift and scale are then refined band
   by band. The narrow ladder lane constrains rotation only weakly, which has
   little effect on the markers.
