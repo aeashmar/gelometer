@@ -1,6 +1,6 @@
 # pagegel
 
-Lane profiles, molecular weights and band fractions from raw `.tif` images of
+Quantifies lane profiles, apparent molecular weights, and band fractions from raw `.tif` images of
 SDS-PAGE gels. The ladder can be on the gel, including as the faint light bands
 an unstained ladder leaves on a stain-free gel, or in a separate image that is
 aligned to the gel.
