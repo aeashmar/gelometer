@@ -103,10 +103,10 @@ Written to `<gel name>_analysis/` beside the gel unless another folder is given.
 
 | File | Contents |
 |---|---|
-| `profiles.csv` | distance (mm), apparent MW (kDa, within the ladder's range), and intensity and net signal of every lane (net of background, unless the lane keeps it) |
+| `profiles.csv` | distance (mm), apparent MW (kDa, within the ladder's range), and intensity and net signal of every lane (net of background, unless the lane keeps it); for a lane with a saturated band, also the net signal with its estimated peak |
 | `profiles_raw.csv` | distance, apparent MW, and the intensity of the ladder and every lane as in the image: averaged across the lane, with no dust or background removal. **Save raw CSV** above the profiles writes only this file |
 | `profiles_imagej.csv` | the layout of the ImageJ export (`Distance_(microns)`, `ladder`, lanes), for existing notebooks |
-| `band_fractions.csv` | percentage, area and peak MW of each species |
+| `band_fractions.csv` | percentage, area and peak MW of each species; for a saturated lane these use the estimated peak, and the measured percentages follow |
 | `ladder_calibration.csv` | marker distances and deviation from the fit |
 | `gel`, `lane_profiles`, `ladder_calibration` `.png`/`.pdf` | figures |
 | `session.json` | everything needed to reopen or repeat the analysis |
@@ -139,8 +139,16 @@ move to the nearest valley (within 1 mm).
 - **Accuracy.** On synthetic gels, fractions are within about 2 points of the
   truth. The background follows the lower edge of the noise, which slightly
   favors small bands.
-- **Saturation.** Lanes whose band reaches the detector's limit are flagged. Their
-  largest band is underestimated and cannot be corrected; use a shorter exposure.
+- **Saturation.** Where a band reaches the detector's limit, its peak is estimated by
+  fitting a split Gaussian (a separate width on each side, since bands tail) to the
+  unsaturated rows. The lane is flagged, the estimate is drawn dashed, and the
+  measured percentages are reported beside it. Unsaturated lanes of the example,
+  clipped artificially to 55% of their height or more, return their percentages
+  within 0.7 points and areas within 3%; uncorrected, they are off by up to 10
+  points. If more than about half the height is missing, the estimate is marked
+  rough; if the sides do not determine the band, none is given. Assumes that
+  intensity is proportional to protein up to the limit. For a result that matters,
+  use a shorter exposure. Switch it off under **Analysis settings**.
 - **Ladder detection.** Candidate bands are chosen by height and by how smoothly
   their spacing changes down the gel.
 - **Alignment.** Shift, rotation and scale maximize the correlation between the

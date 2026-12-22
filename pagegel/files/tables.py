@@ -23,13 +23,16 @@ def _write(path, header, rows, digits=5):
 def write_profiles(path, result):
     """Distance, apparent weight, and each lane's intensity (as in the image)
     and net signal, from which the background is subtracted unless the lane is
-    set to keep it."""
+    set to keep it. A lane with a saturated band has a further column in which
+    the band's peak is estimated."""
     head, cols = ['distance_mm', 'mw_kda'], [result.dist, result.mw()]
     if result.ladder is not None:
         head.append('ladder signal'); cols.append(result.ladder)
     for x in result.lanes:
         head += [x.name+' intensity', x.name+' net']
         cols += [x.intensity, x.net]
+        if x.estimated is not None:
+            head.append(x.name+' net estimated'); cols.append(x.estimated)
     return _write(path, head, zip(*[map(float, c) for c in cols]), 6)
 
 
@@ -63,16 +66,25 @@ def write_calibration(path, result):
                         (c.kda, c.d, c.mw(c.d), c.deviation_pct())]))
 
 
+def _saturation(x):
+    if not x.saturated: return ''
+    return 'estimated' if x.measured else 'as measured'
+
+
 def write_fractions(path, result):
-    """One row per lane: percentage, area and peak weight of each species."""
+    """One row per lane: percentage, area and peak weight of each species. Where
+    a saturated band was estimated, the percentages as measured follow."""
     names = result.session.species
     head = ['lane']+['%s (%%)' % n for n in names]+['%s area' % n for n in names]
     head += ['%s peak (kDa)' % n for n in names]
-    head += ['background subtracted', 'spikes removed', 'saturated rows']
+    head += ['background subtracted', 'spikes removed', 'saturated rows',
+             'saturated band']+['%s measured (%%)' % n for n in names]
     rows = []
     for x in result.lanes:
         b = x.bands
         peaks = [float(result.calibration.mw(p[0])) if p else None for p in b.peaks]
         rows.append([x.name, *map(float, b.percent), *map(float, b.areas), *peaks,
-                     'yes' if x.subtracted else 'no', x.spikes, x.saturated])
+                     'yes' if x.subtracted else 'no', x.spikes, x.saturated,
+                     _saturation(x),
+                     *(map(float, x.measured.percent) if x.measured else ())])
     return _write(path, head, rows)

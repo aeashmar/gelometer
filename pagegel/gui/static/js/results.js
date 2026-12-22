@@ -3,6 +3,13 @@
 
 function drawResults() { hideTip(); drawProfiles(); drawCalibration(); drawFractions(); }
 
+function saturationNote(l) {
+  const name = esc(l.name);
+  if (!l.measured) return `<p class="note">* ${name} is saturated: its largest band is underestimated.</p>`;
+  return `<p class="note">* ${name} is saturated: ${l.rough ? 'rough estimate' : 'estimate'} from the band’s sides (+${
+    fmt(l.gain, 1)}% area). As measured: ${l.measured.map(v => fmt(v, 1)).join(' / ')}.</p>`;
+}
+
 function drawFractions() {
   const r = state.result, box = $('#fractions');
   if (!r || !r.lanes.length || !r.lanes[0].bands) {
@@ -15,8 +22,7 @@ function drawFractions() {
       const best = l.bands.areas.indexOf(Math.max(...l.bands.areas)), p = l.bands.peaks[best];
       return `<tr><td>${esc(l.name)}${l.saturated ? ' *' : ''}${l.subtracted ? '' : ' †'}</td>${l.bands.percent.map(v =>
         `<td>${fmt(v, 1)}</td>`).join('')}<td>${p ? fmt(p.kda, 1) : '—'}</td></tr>`;
-    }).join('')}</tbody></table>${r.lanes.some(l => l.saturated)
-      ? '<p class="note">* Saturated: this lane’s largest band is underestimated.</p>' : ''}${r.lanes.every(l => l.subtracted) ? ''
+    }).join('')}</tbody></table>${r.lanes.filter(l => l.saturated).map(saturationNote).join('')}${r.lanes.every(l => l.subtracted) ? ''
       : '<p class="note">† Background not removed: areas and percentages include it.</p>'}`;
 }
 

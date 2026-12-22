@@ -43,7 +43,7 @@ from ..files.session import read_session
 from ..files.tiff import read_gel
 from ..utility.data import Session, Warn
 
-REV = '3'          # bump when server.py or the static files change
+REV = '4'          # bump when server.py or the static files change
 STATIC = Path(__file__).resolve().parent/'static'
 IMAGE_EXT = {'.tif', '.tiff'}
 LOOPBACK = {'127.0.0.1', 'localhost', '::1', 'testserver'}
@@ -293,6 +293,9 @@ def to_json(r):
             name=x.name, intensity=_list(x.intensity, 3), signal=_list(x.signal, 3),
             background=_list(x.background, 3), net=_list(x.net, 3),
             subtracted=x.subtracted, spikes=x.spikes, saturated=x.saturated,
+            estimated=None if x.estimated is None else _list(x.estimated, 3),
+            gain=round(x.gain_pct(), 2), rough=any(v.rough for v in x.restored),
+            measured=x.measured and _list(x.measured.percent, 2),
             bands=None if b is None else dict(
                 bounds=_list(b.bounds), percent=_list(b.percent, 2),
                 areas=_list(b.areas), peaks=[

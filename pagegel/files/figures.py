@@ -96,17 +96,20 @@ def draw_profiles(stem, r):
     use = np.isfinite(mw) if calibrated else np.ones(len(r.dist), bool)
     x = mw if calibrated else r.dist
     for ax, lane in zip(axes, r.lanes):
+        net = lane.net if lane.estimated is None else lane.estimated
+        if lane.estimated is not None:
+            ax.plot(x[use], net[use], color=INK, lw=0.9, ls=(0, (2, 1.5)))
         ax.plot(x[use], lane.net[use], color=INK, lw=0.9)
         for j, p in enumerate(lane.bands.peaks if lane.bands else []):
             if p is None: continue
             lo, hi = sorted(lane.bands.bounds[j:j+2])
             m = use & (r.dist >= lo) & (r.dist <= hi)
-            ax.fill_between(x[m], 0, lane.net[m], color=species_color(j),
+            ax.fill_between(x[m], 0, net[m], color=species_color(j),
                             alpha=0.45, lw=0)
             at = float(r.calibration.mw(p[0]))
             ax.annotate('%.1f%%' % lane.bands.percent[j], (at, p[1]), (0, 3),
                         textcoords='offset points', ha='center', fontsize=7)
-        peak = max(float(lane.net[use].max()), 1.0)
+        peak = max(float(net[use].max()), 1.0)
         ax.set_ylim(-0.03*peak, 1.28*peak)
         ax.set_yticks([])
         ax.text(0.995, 0.86, lane.name+('*' if lane.saturated else '')
@@ -121,7 +124,10 @@ def draw_profiles(stem, r):
     label = 'Apparent molecular weight (kDa)' if calibrated else \
         'Migration distance (mm)'
     if any(v.saturated for v in r.lanes):
-        label += '\n* saturated band; its share is underestimated'
+        label += '\n* saturated band; '+(
+            'dashed: peak estimated from its sides'
+            if all(v.estimated is not None for v in r.lanes if v.saturated)
+            else 'its share is underestimated unless a dashed estimate is shown')
     if not all(v.subtracted for v in r.lanes):
         label += '\n\u2020 background not subtracted; areas include it'
     axes[-1].set_xlabel(label)

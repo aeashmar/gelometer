@@ -24,6 +24,10 @@ class Config:
     # ---- background (each lane states whether it is subtracted)
     background_mm: float = 6.0        # must exceed the widest band's base
 
+    # ---- saturated bands
+    estimate_saturated: bool = True   # from the band's unsaturated sides
+    saturated_reach_mm: float = 3.0   # most of each side that is fitted
+
     # ---- calibration
     calibration: str = 'cubic'        # 'linear', 'quadratic', 'cubic', 'pchip'
 

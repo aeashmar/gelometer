@@ -39,7 +39,7 @@ function drawProfiles() {
   const ax = xAxis(r, by, L, R), bottom = top + H*r.lanes.length;
   const shown = (v) => v.filter((_, i) => ax.at[i] !== null);
   const ranges = r.lanes.map(l => {
-    const v = shown(l[key]);
+    const v = shown(counted(l, key));
     const lo = key === 'net' ? 0 : Math.min(...v, ...(key === 'signal' && l.subtracted ? shown(l.background) : []));
     return [lo, Math.max(...v, lo + 1)];
   });
@@ -61,9 +61,16 @@ function spaced(ticks) {
   return [...ticks].sort((a, b) => a[0] - b[0]).filter(([x]) => x - last > 24 && (last = x, true));
 }
 
+// The curve whose areas are reported: with an estimated peak where a band is
+// saturated, on the scale of the view shown.
+function counted(l, key) {
+  if (!l.estimated || key === 'intensity') return l[key];
+  return key === 'net' ? l.estimated : l.estimated.map((v, i) => v + l.background[i]);
+}
+
 function oneLane(r, l, i, y0, H, [lo, hi], ax, key, L, R) {
   const base = y0 + H - 4, y = (v) => base - (v - lo)/(hi - lo)*(H - 24);
-  const ys = l[key].map(y);
+  const ys = counted(l, key).map(y);
   let out = '';
   const b = l.bands, labels = [];
   if (b && key !== 'intensity') b.peaks.forEach((p, j) => {
@@ -77,7 +84,8 @@ function oneLane(r, l, i, y0, H, [lo, hi], ax, key, L, R) {
     labels.push([ax.ofD(p.d, p.kda), Math.min(...on.map(k => ys[k])) - 4, fmt(b.percent[j], 1) + '%']);
   });
   if (key === 'signal' && l.subtracted) out += `<path class="base" d="${path(ax.at, l.background.map(y))}"/>`;
-  out += `<path class="trace" d="${path(ax.at, ys)}"/><line class="axis" x1="${L}" x2="${R}" y1="${base}" y2="${base}"/>`;
+  if (l.estimated && key !== 'intensity') out += `<path class="trace estimate" d="${path(ax.at, ys)}"/>`;
+  out += `<path class="trace" d="${path(ax.at, l[key].map(y))}"/><line class="axis" x1="${L}" x2="${R}" y1="${base}" y2="${base}"/>`;
   // Percentages of narrow neighboring bands are skipped where they would
   // overlap; the table has them all.
   let last = -99;
@@ -85,7 +93,7 @@ function oneLane(r, l, i, y0, H, [lo, hi], ax, key, L, R) {
     if (x - last > 40) { out += txt(x, yy, t, 'val'); last = x; }
   });
   out += txt(L - 5, y(hi) + 4, fmt(hi, 0), '', 'end') + txt(L - 5, base, fmt(lo, 0), '', 'end');
-  return out + txt(R - 2, y0 + 14, l.name + (l.saturated ? ' (saturated)' : '')
+  return out + txt(R - 2, y0 + 14, l.name + (!l.saturated ? '' : l.estimated && key !== 'intensity' ? ' (saturated, dashed: estimate)' : ' (saturated)')
     + (l.subtracted || key === 'intensity' ? '' : ' (background kept)'), 'name', 'end');
 }
 
@@ -101,7 +109,8 @@ function hoverProfiles(el, r, ax, key) {
     // The same row is marked on the gel above.
     state.hoverRow = state.session.top + k; drawView();
     showTip(e, [['Distance', fmt(r.dist[k]) + ' mm'], ['Apparent MW', r.mw[k] ? kda(r.mw[k]) + ' kDa' : '—'],
-      ...r.lanes.map(l => [l.name, fmt(l[key][k], 1)])]);
+      ...r.lanes.map(l => [l.name, fmt(l[key][k], 1)
+        + (counted(l, key)[k] > l[key][k] + .05 ? ` (est. ${fmt(counted(l, key)[k], 1)})` : '')])]);
   };
   el.onpointerleave = () => {
     cross.setAttribute('visibility', 'hidden');

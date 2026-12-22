@@ -1,5 +1,6 @@
 """Agreement with the ImageJ profiles and notebook in example_data."""
 import csv
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -8,6 +9,7 @@ import pytest
 from pagegel.commands.analyze import analyze
 from pagegel.commands.export import export
 from pagegel.commands.setup import new_session
+from pagegel.files.tiff import read_gel
 from pagegel.utility.data import Lane, LadderLane, Marker, Session
 
 DATA = Path(__file__).parents[1]/'example_data'
@@ -52,8 +54,25 @@ def test_fractions_are_those_of_the_notebook():
     r = analyze(imagej_session())
     assert r.calibration.r2 == pytest.approx(0.9981, abs=1e-4)
     for x in r.lanes:
-        np.testing.assert_allclose(x.bands.percent, FRACTIONS[x.name], atol=0.06,
+        # The notebook did not correct bLG, which is saturated.
+        b = x.measured or x.bands
+        np.testing.assert_allclose(b.percent, FRACTIONS[x.name], atol=0.06,
                                    err_msg=x.name)
+    assert [x.name for x in r.lanes if x.measured] == ['bLG']
+
+
+@pytest.mark.parametrize('lane', range(1, 6))
+def test_clipped_copies_of_real_bands_are_recovered(lane):
+    s, _ = new_session(GEL)
+    s.lanes = [s.lanes[lane]]
+    img, true = read_gel(GEL), analyze(s).lanes[0].bands
+    a, b = int(s.lanes[0].x0), int(s.lanes[0].x1)
+    peak = np.percentile(255-img.pixels[700:1000, a:b], 99.5)
+    for left in (0.85, 0.7, 0.55):                        # of the band's height
+        px = 255-np.clip((255-img.pixels)*255/(peak*left), 0, 255)
+        x = analyze(s, lambda p: replace(img, pixels=px)).lanes[0]
+        assert np.abs(x.bands.percent-true.percent).max() < 0.8
+        assert not any(r.rough for r in x.restored)
 
 
 def test_automatic_analysis_of_the_raw_images_is_close():
