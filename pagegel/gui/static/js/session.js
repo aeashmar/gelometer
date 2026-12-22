@@ -30,10 +30,9 @@ function undo() {
   state.session = JSON.parse(past.pop());
   $('#undo').disabled = !past.length;
   state.sel = null;
-  if (state.session.ladder !== state.files.ladder) {
-    state.files.ladder = state.session.ladder;
-    showFiles(); loadImages();
-  }
+  state.files.ladder = state.session.ladder;
+  showFiles();
+  loadImages();            // only what the undone change had replaced
   changed();
 }
 $('#undo').onclick = undo;
@@ -85,6 +84,7 @@ function syncControls() {
     else if (e !== document.activeElement) e.value = v;
   });
   syncLadder();
+  syncFlips();
   showHint();
   syncLanes();
 }

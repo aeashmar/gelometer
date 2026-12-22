@@ -5,6 +5,7 @@ from ..files import tables, figures
 from ..files.session import write_session
 from ..files.tiff import read_gel
 from .analyze import analyze
+from .images import gel_image
 
 
 def default_folder(s):
@@ -20,7 +21,7 @@ def export(s, folder=None, read=read_gel):
     out.mkdir(parents=True, exist_ok=True)
     done = [tables.write_profiles(out/'profiles.csv', r),
             tables.write_imagej(out/'profiles_imagej.csv', r)]
-    done += figures.draw_gel(out/'gel', r, read(s.gel).pixels)
+    done += figures.draw_gel(out/'gel', r, gel_image(s, read).pixels)
     if r.calibration is not None:
         done.append(tables.write_calibration(out/'ladder_calibration.csv', r))
         done += figures.draw_calibration(out/'ladder_calibration', r)

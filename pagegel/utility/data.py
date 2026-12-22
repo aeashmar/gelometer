@@ -1,6 +1,6 @@
 """Data types passed between the folders."""
 from __future__ import annotations
-from dataclasses import dataclass, field, asdict, fields
+from dataclasses import dataclass, field, asdict, fields, replace
 from typing import Optional
 import numpy as np
 
@@ -24,6 +24,10 @@ class GelImage:
     @property
     def shape(self): return self.pixels.shape
 
+    def flipped(self):
+        """The image mirrored left to right."""
+        return replace(self, pixels=self.pixels[:, ::-1])
+
 
 @dataclass
 class Lane:
@@ -31,6 +35,11 @@ class Lane:
     x0: float                     # left and right edge, gel pixels
     x1: float
     max_n: Optional[int] = None   # number of species quantified; None: all
+
+    @staticmethod
+    def numbered(n):
+        """The names lanes have until they are given others."""
+        return ['Lane %d' % (i+1) for i in range(n)]
 
 
 @dataclass
@@ -50,9 +59,11 @@ class Marker:
 @dataclass
 class Session:
     """Everything needed to repeat an analysis. All positions are in pixels of
-    the gel image, including those of the ladder."""
+    the gel image as displayed (after any flip), including those of the ladder."""
     gel: str
     ladder: Optional[str] = None                # separate ladder image
+    flip_gel: bool = False                      # mirror the image left to right
+    flip_ladder: bool = False
     transform: Optional[list] = None            # 2x3, ladder px -> gel px
     um_per_px: float = 0.0
     dark_bands: bool = True                     # sample bands darker than gel

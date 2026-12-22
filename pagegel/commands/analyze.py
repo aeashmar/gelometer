@@ -11,6 +11,7 @@ from ..config import Config
 from ..files.tiff import read_gel
 from ..utility.data import FULL, Session
 from .align import ladder_signal
+from .images import gel_image
 
 
 @dataclass
@@ -48,7 +49,7 @@ def analyze(s, read=read_gel):
     """Analyze a session. Problems that still allow profiles to be calculated
     are returned as warnings rather than raised."""
     cfg = Config.from_dict(s.settings)
-    img = read(s.gel)
+    img = gel_image(s, read)
     top, bottom = int(round(max(0, s.top))), int(round(min(img.shape[0], s.bottom)))
     if bottom-top < 20: raise ValueError('the analyzed range is too short')
     if s.um_per_px <= 0: raise ValueError('the pixel size must be positive')

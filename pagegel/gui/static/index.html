@@ -33,11 +33,13 @@
       <div class="card-head"><h2>Images</h2></div>
       <div class="slot" data-slot="gel">
         <div><b>Gel</b><span id="gel-name">Drop a .tif here or browse</span></div>
+        <button class="ghost-btn" data-flip="gel" aria-pressed="false" title="Mirror the gel image left to right" disabled>Flip</button>
         <button class="ghost-btn" data-browse="gel">Browse…</button>
       </div>
       <div class="slot" data-slot="ladder">
         <div><b>Ladder image</b><span id="ladder-name">Only if imaged separately</span></div>
         <button class="x" id="ladder-clear" title="Remove the ladder image" aria-label="Remove the ladder image" hidden>×</button>
+        <button class="ghost-btn" data-flip="ladder" aria-pressed="false" title="Mirror the ladder image left to right" hidden>Flip</button>
         <button class="ghost-btn" data-browse="ladder">Browse…</button>
       </div>
       <button class="run-btn" id="setup" disabled>Detect lanes and ladder</button>

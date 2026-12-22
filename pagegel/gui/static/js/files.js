@@ -12,6 +12,21 @@ function showFiles() {
   $('#ladder-clear').hidden = !state.files.ladder;
   $('#setup').disabled = !state.files.gel;
 }
+const isFlipped = (k) => !!(state.session && state.session['flip_' + k]);
+function syncFlips() {
+  $$('[data-flip]').forEach(b => {
+    const k = b.dataset.flip;
+    b.disabled = !state.session;
+    b.hidden = k === 'ladder' && !state.files.ladder;
+    b.classList.toggle('on', isFlipped(k));
+    b.setAttribute('aria-pressed', isFlipped(k));
+  });
+}
+$$('[data-flip]').forEach(b => b.onclick = () => busy('Flipping…', async () => {
+  const d = await api('/api/flip/' + b.dataset.flip, state.session);
+  takeSession(d);
+  await loadImages();
+}));
 
 // A new gel starts over; a ladder image is added to the current session.
 async function chooseFile(kind, path) {
@@ -28,12 +43,15 @@ async function chooseFile(kind, path) {
   if (kind === 'gel') { fitView(); await setUp(); }
   else if (state.session) {
     state.session.ladder = path;
+    state.session.flip_ladder = false;
+    await loadImages();
     await find('placement', 'Aligning the ladder image…');
   }
 }
 const setUp = () => busy('Detecting lanes and ladder…', async () => {
   const kept = state.session;
   takeSession(await api('/api/setup', { gel: state.files.gel, ladder: state.files.ladder,
+    flip_gel: isFlipped('gel'), flip_ladder: isFlipped('ladder'),
     ladder_kda: kept ? kept.ladder_kda : undefined,
     settings: kept ? kept.settings : undefined }));
 });
@@ -45,7 +63,7 @@ $('#ladder-clear').onclick = async () => {
   await loadImages();
   if (!state.session) return;
   edit(s => {
-    s.ladder = s.transform = null;
+    s.ladder = s.transform = null; s.flip_ladder = false;
     if (s.ladder_lane && s.ladder_lane.source === 'ladder') { s.ladder_lane = null; s.markers = []; }
   });
 };
@@ -55,6 +73,7 @@ const openSession = (path) => busy('Opening session…', async () => {
   state.files = { gel: d.session.gel, ladder: d.session.ladder };
   past.length = 0; $('#undo').disabled = true;
   showFiles();
+  state.session = d.session;            // says whether the images are flipped
   await loadImages();
   takeSession(d, false);
   fitView();
@@ -62,22 +81,28 @@ const openSession = (path) => busy('Opening session…', async () => {
 
 /* ---------------------------------------------------------- display */
 let loadCount = 0;
-const loadImage = (path, lo, hi) => new Promise((ok, fail) => {
+const loadImage = (path, lo, hi, flip) => new Promise((ok, fail) => {
   const im = new Image();
   im.onload = () => ok(im);
   im.onerror = () => fail(new Error('Could not display ' + baseName(path) + '.'));
-  im.src = `/api/image?path=${encodeURIComponent(path)}&lo=${lo}&hi=${hi}`;
+  im.src = `/api/image?path=${encodeURIComponent(path)}&lo=${lo}&hi=${hi}&flip=${flip}`;
 });
 // Fetch size and contrast presets of new images, then the pictures.
 const loadImages = () => busy('Reading images…', async () => {
   for (const k of ['gel', 'ladder']) {
     const p = state.files[k];
     if (!p) { delete state.info[k]; delete state.img[k]; continue; }
-    if (state.info[k] && state.info[k].path === p) continue;
-    state.info[k] = { path: p, ...await api('/api/imageinfo?path=' + encodeURIComponent(p)) };
-    if (k === 'gel') setContrast('normal');
-    const [lo, hi] = state.info[k].contrast.normal;
-    state.img[k] = await loadImage(p, lo, hi);
+    const flip = isFlipped(k), old = state.info[k];
+    const same = old && old.path === p;
+    if (same && old.flip === flip) continue;
+    if (!same) {
+      state.info[k] = { path: p, ...await api('/api/imageinfo?path=' + encodeURIComponent(p)) };
+      if (k === 'gel') setContrast('normal');
+    }
+    state.info[k].flip = flip;
+    // The gel keeps the contrast in use; the ladder image has its own.
+    const [lo, hi] = k === 'gel' ? [$('#lo').value, $('#hi').value] : state.info[k].contrast.normal;
+    state.img[k] = await loadImage(p, lo, hi, flip);
   }
   $$('.ladder-only').forEach(e => { e.hidden = !state.files.ladder; });
   drawView();
@@ -90,7 +115,7 @@ function setContrast(name) {
 async function reloadGel() {
   if (!state.files.gel) return;
   const n = ++loadCount;
-  const im = await loadImage(state.files.gel, $('#lo').value, $('#hi').value).catch(() => null);
+  const im = await loadImage(state.files.gel, $('#lo').value, $('#hi').value, isFlipped('gel')).catch(() => null);
   if (im && n === loadCount) { state.img.gel = im; drawView(); }
 }
 $('#contrast').onchange = (e) => { if (state.info.gel) { setContrast(e.target.value); reloadGel(); } };

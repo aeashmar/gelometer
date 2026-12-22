@@ -15,6 +15,7 @@ Endpoints, all under http://127.0.0.1:<port>:
   /api/image, /api/imageinfo  a gel as PNG; its size and contrast presets
   /api/setup                  propose a session for a gel (and ladder image)
   /api/find/<what>            redetect lanes, ladder, markers or placement
+  /api/flip/<which>           mirror the gel or the ladder image
   /api/landmarks              ladder placement from matching points
   /api/analyze                profiles, calibration and band fractions
   /api/export                 write tables, figures and the session
@@ -34,13 +35,14 @@ from ..algorithm.registration import from_landmarks
 from ..commands import align, setup
 from ..commands.analyze import analyze
 from ..commands.export import default_folder, export
+from ..commands.images import flip
 from ..config import Config, DEFAULT_LADDER, LADDERS
 from ..files.preview import contrast_presets, png
 from ..files.session import read_session
 from ..files.tiff import read_gel
 from ..utility.data import Session, Warn
 
-REV = '1'          # bump when server.py or the static files change
+REV = '2'          # bump when server.py or the static files change
 STATIC = Path(__file__).resolve().parent/'static'
 IMAGE_EXT = {'.tif', '.tiff'}
 LOOPBACK = {'127.0.0.1', 'localhost', '::1', 'testserver'}
@@ -186,8 +188,11 @@ def _add_file_routes(app, root, work_dir):
 def _add_image_routes(app):
     @app.get('/api/image')
     @_reported
-    def image(path: str, lo: float = 0, hi: float = 255):
-        return Response(png(read_cached(path).pixels, lo, hi), media_type='image/png',
+    def image(path: str, lo: float = 0, hi: float = 255,
+              flip: bool = False):
+        g = read_cached(path)
+        if flip: g = g.flipped()
+        return Response(png(g.pixels, lo, hi), media_type='image/png',
                         headers={'Cache-Control': 'no-cache'})
 
     @app.get('/api/imageinfo')
@@ -204,7 +209,9 @@ def _add_analysis_routes(app):
     def propose(q: dict):
         s, said = setup.new_session(q['gel'], q.get('ladder') or None,
                                     kda=q.get('ladder_kda'),
-                                    settings=q.get('settings'), read=read_cached)
+                                    settings=q.get('settings'), read=read_cached,
+                                    flip_gel=q.get('flip_gel', False),
+                                    flip_ladder=q.get('flip_ladder', False))
         return dict(session=s.to_dict(), messages=_messages(said),
                     folder=str(default_folder(s)))
 
@@ -217,6 +224,14 @@ def _add_analysis_routes(app):
         if what not in finders: raise HTTPException(404, 'nothing to find')
         s = Session.from_dict(q)
         said = finders[what](s, read_cached)
+        return dict(session=s.to_dict(), messages=_messages(said))
+
+    @app.post('/api/flip/{which}')
+    @_reported
+    def mirror(which: str, q: dict):
+        if which not in ('gel', 'ladder'): raise HTTPException(404, 'nothing to flip')
+        s = Session.from_dict(q)
+        said = flip(s, which, read_cached)
         return dict(session=s.to_dict(), messages=_messages(said))
 
     @app.post('/api/landmarks')

@@ -35,6 +35,8 @@ def test_setup_analyze_export(web, gels, tmp_path):
     assert 'session.json' in out['files']
     back = web.get('/api/session', params=dict(path=str(tmp_path/'o'/'session.json'))).json()
     assert back['session'] == s
+    once = web.post('/api/flip/gel', json=s).json()['session']
+    assert once['flip_gel'] and web.post('/api/flip/x', json=s).status_code == 404
     for what in ('lanes', 'ladder', 'markers', 'placement'):
         assert web.post('/api/find/'+what, json=s).status_code == 200
 

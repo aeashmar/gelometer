@@ -11,10 +11,11 @@ from ..config import Config, DEFAULT_LADDER, LADDERS
 from ..files.tiff import read_gel
 from ..utility.data import Lane, LadderLane, Marker, Session, Warn
 from .align import align, ladder_signal
+from .images import gel_image
 
 
 def new_session(gel, ladder=None, um_per_px=None, kda=None, settings=None,
-                read=read_gel):
+                read=read_gel, flip_gel=False, flip_ladder=False):
     """A session for a gel and, optionally, a separate ladder image.
     Returns the session and a list of messages."""
     img = read(gel)
@@ -26,10 +27,12 @@ def new_session(gel, ladder=None, um_per_px=None, kda=None, settings=None,
                          'assumed. Set it before using distances.'))
     dark = bool(np.median(img.pixels) > 127)
     s = Session(gel=str(gel), ladder=str(ladder) if ladder else None,
+                flip_gel=bool(flip_gel), flip_ladder=bool(ladder and flip_ladder),
                 um_per_px=float(um), dark_bands=dark,
                 ladder_kda=list(kda or LADDERS[DEFAULT_LADDER]),
                 settings=dict(settings or {}))
-    s.top, s.bottom = map(float, N.analysis_rows(signal_image(img.pixels, dark), um))
+    sig = signal_image(gel_image(s, read).pixels, dark)
+    s.top, s.bottom = map(float, N.analysis_rows(sig, um))
     said += find_lanes(s, read)
     said += align(s, read) if ladder else find_ladder(s, read)
     # A lane that is really the ladder is not a sample.
@@ -41,13 +44,13 @@ def new_session(gel, ladder=None, um_per_px=None, kda=None, settings=None,
 
 
 def _number(lanes):
-    for i, x in enumerate(lanes): x.name = 'Lane %d' % (i+1)
+    for x, name in zip(lanes, Lane.numbered(len(lanes))): x.name = name
 
 
 def find_lanes(s, read=read_gel):
     """Replace the session's lanes with detected ones."""
     cfg = Config.from_dict(s.settings)
-    sig = signal_image(read(s.gel).pixels, s.dark_bands)
+    sig = signal_image(gel_image(s, read).pixels, s.dark_bands)
     found = N.detect_lanes(sig, s.top, s.bottom, s.um_per_px, cfg.lane_min_mm,
                            cfg.lane_fraction)
     s.lanes = [Lane('', float(a), float(b)) for a, b in found]
@@ -58,7 +61,7 @@ def find_lanes(s, read=read_gel):
 def find_ladder(s, read=read_gel):
     """Locate a ladder on the gel itself: a lane of dark bands, or a column
     without a sample that holds a regular series of faint light bands."""
-    sig = signal_image(read(s.gel).pixels, s.dark_bands)
+    sig = signal_image(gel_image(s, read).pixels, s.dark_bands)
     lanes = [(x.x0, x.x1) for x in s.lanes]
     if not lanes: return [Warn('No ladder was found; place its lane on the gel.')]
     centers = np.array([(a+b)/2 for a, b in lanes])
@@ -91,7 +94,7 @@ def find_markers(s, read=read_gel):
     if lane.source == 'ladder':
         sig = ladder_signal(s, read)
     else:
-        sig = signal_image(read(s.gel).pixels, s.dark_bands)
+        sig = signal_image(gel_image(s, read).pixels, s.dark_bands)
     m, _ = _markers(s, sig, lane.x0, lane.x1, lane.polarity)
     if m is None:
         return [Warn('Fewer bands were found than the ladder has weights; add the '

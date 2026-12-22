@@ -6,6 +6,7 @@ from ..algorithm.profiles import lane_profile, signal_image
 from ..config import Config
 from ..files.tiff import read_gel
 from ..utility.data import LadderLane, Marker, Warn
+from .images import gel_image, ladder_image
 
 
 def _dark(img): return bool(np.median(img.pixels) > 127)
@@ -14,10 +15,11 @@ def _dark(img): return bool(np.median(img.pixels) > 127)
 def ladder_signal(s, read=read_gel):
     """The ladder image on the gel's pixel grid, bands positive. Where it does
     not reach, its typical background."""
-    img = read(s.ladder)
+    img = ladder_image(s, read)
     sig = signal_image(img.pixels, _dark(img))
     if s.transform is None: raise ValueError('the ladder image is not placed yet')
-    return R.warp(sig, s.transform, read(s.gel).shape, fill=float(np.median(sig)))
+    shape = gel_image(s, read).shape
+    return R.warp(sig, s.transform, shape, fill=float(np.median(sig)))
 
 
 def _scale(s, img):
@@ -29,7 +31,7 @@ def align(s, read=read_gel):
     """Set the session's transform, ladder lane and markers from its ladder
     image. Returns messages, including how well the placement matches."""
     cfg = Config.from_dict(s.settings)
-    gel, img = read(s.gel), read(s.ladder)
+    gel, img = gel_image(s, read), ladder_image(s, read)
     sig = signal_image(img.pixels, _dark(img))
     scale = _scale(s, img)
     um = s.um_per_px*scale
@@ -61,7 +63,7 @@ def align(s, read=read_gel):
         said.append(Warn('The ladder image is not aligned: the faint ladder on the gel '
                          'was not clear enough, so it is only centered. Molecular '
                          'weights are wrong until you move it by hand or use '
-                         'landmarks.'))
+                         'landmarks. If one image is mirrored, flip it.'))
     s.ladder_lane, s.markers = place_markers(s.transform, lane, marks, s.ladder_kda)
     return said
 

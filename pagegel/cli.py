@@ -20,6 +20,10 @@ def build_parser():
     r = sub.add_parser('run', help='analyze a gel with automatic detection')
     r.add_argument('--gel', required=True)
     r.add_argument('--ladder', help='separate image of the ladder')
+    r.add_argument('--flip-gel', action='store_true',
+                   help='mirror the gel image left to right')
+    r.add_argument('--flip-ladder', action='store_true',
+                   help='mirror the ladder image left to right')
     r.add_argument('--kda', type=float, nargs='+', help='marker weights',
                    default=LADDERS[DEFAULT_LADDER])
     r.add_argument('--um-per-px', type=float, default=None)
@@ -44,7 +48,8 @@ def main(argv=None):
     from .commands.export import export
     if a.cmd == 'run':
         from .commands.setup import new_session
-        s, said = new_session(a.gel, a.ladder, a.um_per_px, a.kda)
+        s, said = new_session(a.gel, a.ladder, a.um_per_px, a.kda,
+                              flip_gel=a.flip_gel, flip_ladder=a.flip_ladder)
         if a.names:
             if len(a.names) != len(s.lanes):
                 raise SystemExit('%d names for %d lanes' % (len(a.names), len(s.lanes)))

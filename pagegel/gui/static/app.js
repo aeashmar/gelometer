@@ -9,7 +9,7 @@
 // file, but a statement that runs while its file loads may use only names from
 // files loaded before it.
 
-const APP_REV = '1';          // must match REV in server.py
+const APP_REV = '2';          // must match REV in server.py
 
 busy('Starting…', async () => {
   const h = await api('/api/health');

@@ -81,6 +81,7 @@ Afterwards, `conda activate pagegel` and `pagegel gui` are enough.
 
 | To | Do |
 |---|---|
+| Mirror an image left to right | **Flip** beside the image. Lanes and their names move with the gel. Each image flips separately, so flip both if both were taken the wrong way round; the ladder image is then aligned again |
 | Move or resize a lane | Drag it or its edge |
 | Set distance zero and the end of the profiles | Drag the dashed lines |
 | Move a marker | Drag it, or select it and use the arrow keys |
@@ -118,6 +119,8 @@ From the `pagegel` folder. In a conda environment, use `pagegel` in place of
 .venv/bin/python -m pagegel export --session gel_analysis/session.json
 ```
 
+Add `--flip-gel` or `--flip-ladder` to `run` to mirror an image.
+
 ## Method
 
 The calculation is that of `example_data/SDS-PAGE_densitometry.ipynb`: average
@@ -145,7 +148,7 @@ move to the nearest valley (within 1 mm).
 
 | Folder in `pagegel/` | Contents |
 |---|---|
-| `commands/` | what the program does, one module per action: setup, align, analyze, export |
+| `commands/` | what the program does, one module per action: setup, align, analyze, export, and images (reading and flipping) |
 | `algorithm/` | the calculations: profiles, lanes, ladder, registration, calibration, bands |
 | `files/` | reading images and sessions; writing tables, figures and previews |
 | `gui/` | the local server and its page (`static/`, one script per part of the page) |
