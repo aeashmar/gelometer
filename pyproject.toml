@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pagegel"
+version = "1.0.0"
+description = "Lane profiles, ladder calibration and band quantification for SDS-PAGE gels"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "tifffile>=2023.1",
+    "matplotlib>=3.6",
+    "pillow>=9.0",
+]
+
+[project.optional-dependencies]
+gui = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
+dev = ["pytest>=7.4", "ruff>=0.4", "httpx>=0.27"]
+
+[project.scripts]
+pagegel = "pagegel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pagegel*"]
+
+[tool.setuptools.package-data]
+"pagegel.gui" = ["static/*", "static/js/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+# Compact one-line guards and grouped imports are used deliberately.
+ignore = ["E701", "E702", "E401", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]

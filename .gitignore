@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.pagegel_uploads/
+.DS_Store
+
+# Unpublished research data; kept out of the history. The tests that use it are
+# skipped when it is absent.
+example_data/
+*_analysis/
