@@ -18,7 +18,7 @@ Download the project files from GitHub, then launch the program (see below).
 ## Launch
 
 Double-click **`pagegel.command`** in the `pagegel` folder. A Terminal window opens,
-and then the program opens in the browser. Keep the Terminal window open while you
+and then the program opens in your default web browser. Keep the Terminal window open while you
 work; close it to stop pagegel. Export first, because unsaved work is lost.
 
 Or from a terminal, in the `pagegel` folder:
