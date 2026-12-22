@@ -5,17 +5,67 @@ SDS-PAGE gels. The ladder can be on the gel, including as the faint light bands
 an unstained ladder leaves on a stain-free gel, or in a separate image that is
 aligned to the gel.
 
-## Start
+## Install
 
-Double-click **`pagegel.command`**. The first run installs what it needs into
-`.venv`; the program then opens in the browser. Nothing leaves the computer.
-Close the terminal window to stop it.
+pagegel needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
+have it, install it with `brew install python@3.12` or from
+[python.org](https://www.python.org/downloads/).
 
-From a terminal in this folder:
+Get the code. The repository is private, so sign in to GitHub first
+(`gh auth login`) with an account that has access:
 
 ```bash
-.venv/bin/python -m pagegel gui
+gh repo clone aeashmar/pagegel
 ```
+
+There is nothing else to install by hand: the first launch sets up what pagegel
+needs in a `.venv` folder beside the code. That takes about a minute and requires
+an internet connection.
+
+## Launch
+
+Double-click **`pagegel.command`** in the `pagegel` folder. A Terminal window opens,
+and then the program opens in the browser. Keep the Terminal window open while you
+work; close it to stop pagegel. Export first, because unsaved work is lost.
+
+Or from a terminal, in the `pagegel` folder:
+
+```bash
+./pagegel.command
+```
+
+If the browser does not open, go to the address shown in the Terminal window,
+normally <http://127.0.0.1:8790>. Gels are analyzed on your computer and are not
+uploaded anywhere.
+
+**Update** to the latest version with `git pull` in the same folder, then launch
+again.
+
+### With conda
+
+To have a `pagegel` command that works from any folder, use a conda environment
+instead of the launcher:
+
+```bash
+cd pagegel
+conda create -n pagegel python=3.12
+conda activate pagegel
+pip install -e ".[gui]"
+pagegel gui
+```
+
+Afterwards, `conda activate pagegel` and `pagegel gui` are enough.
+
+### If it does not start
+
+- **macOS blocks `pagegel.command`.** Try to open it once, then allow it under
+  System Settings > Privacy & Security > Open Anyway. Alternatively, run
+  `./pagegel.command` from a terminal.
+- **Installation failed.** Check the Python version and the internet connection,
+  delete the `.venv` folder, and launch again.
+- **`No module named 'pagegel'`** from the `pagegel` command. Files in a `.venv` on a
+  synced Desktop can be marked hidden, and Python 3.12 and later ignore a hidden
+  `.pth` file. Use the launcher, or a conda environment.
 
 ## Use
 
@@ -60,9 +110,12 @@ Intensities are on a 0-255 scale without rounding, so 16-bit precision is kept.
 
 ## Command line
 
+From the `pagegel` folder. In a conda environment, use `pagegel` in place of
+`.venv/bin/python -m pagegel`.
+
 ```bash
-python -m pagegel run --gel gel.tif --ladder ladder.tif --names bLG 3x-EDA 9x-EDA
-python -m pagegel export --session gel_analysis/session.json
+.venv/bin/python -m pagegel run --gel gel.tif --ladder ladder.tif --names bLG 3x-EDA 9x-EDA
+.venv/bin/python -m pagegel export --session gel_analysis/session.json
 ```
 
 ## Method
@@ -107,7 +160,3 @@ or write files. `tests/test_layout.py` checks these rules.
 .venv/bin/python -m pytest -q
 .venv/bin/ruff check pagegel tests
 ```
-
-**The `pagegel` command says `No module named 'pagegel'`.** Files in a `.venv` on a
-synced Desktop can be marked hidden, and Python 3.12 and later ignore a hidden
-`.pth` file. Use `python -m pagegel` from this folder, as the launcher does.
