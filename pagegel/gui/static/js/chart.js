@@ -40,7 +40,7 @@ function drawProfiles() {
   const shown = (v) => v.filter((_, i) => ax.at[i] !== null);
   const ranges = r.lanes.map(l => {
     const v = shown(l[key]);
-    const lo = key === 'net' ? 0 : Math.min(...v, ...(key === 'signal' ? shown(l.background) : []));
+    const lo = key === 'net' ? 0 : Math.min(...v, ...(key === 'signal' && l.subtracted ? shown(l.background) : []));
     return [lo, Math.max(...v, lo + 1)];
   });
   if ($('#ch-scale').value === 'shared') {
@@ -71,12 +71,12 @@ function oneLane(r, l, i, y0, H, [lo, hi], ax, key, L, R) {
     const [a, z] = [b.bounds[j], b.bounds[j + 1]].sort((m, n) => m - n), on = [];
     r.dist.forEach((d, k) => { if (d >= a && d <= z && ax.at[k] !== null) on.push(k); });
     if (on.length < 2) return;
-    const floor = on.map(k => key === 'signal' ? y(l.background[k]) : base).reverse();
+    const floor = on.map(k => key === 'signal' && l.subtracted ? y(l.background[k]) : base).reverse();
     out += `<path fill="${speciesColor(j)}" fill-opacity=".45" d="${path(on.map(k => ax.at[k]), on.map(k => ys[k]))}${
       path([...on].reverse().map(k => ax.at[k]), floor).replace('M', 'L')}Z"/>`;
     labels.push([ax.ofD(p.d, p.kda), Math.min(...on.map(k => ys[k])) - 4, fmt(b.percent[j], 1) + '%']);
   });
-  if (key === 'signal') out += `<path class="base" d="${path(ax.at, l.background.map(y))}"/>`;
+  if (key === 'signal' && l.subtracted) out += `<path class="base" d="${path(ax.at, l.background.map(y))}"/>`;
   out += `<path class="trace" d="${path(ax.at, ys)}"/><line class="axis" x1="${L}" x2="${R}" y1="${base}" y2="${base}"/>`;
   // Percentages of narrow neighboring bands are skipped where they would
   // overlap; the table has them all.
@@ -85,7 +85,8 @@ function oneLane(r, l, i, y0, H, [lo, hi], ax, key, L, R) {
     if (x - last > 40) { out += txt(x, yy, t, 'val'); last = x; }
   });
   out += txt(L - 5, y(hi) + 4, fmt(hi, 0), '', 'end') + txt(L - 5, base, fmt(lo, 0), '', 'end');
-  return out + txt(R - 2, y0 + 14, l.name + (l.saturated ? ' (saturated)' : ''), 'name', 'end');
+  return out + txt(R - 2, y0 + 14, l.name + (l.saturated ? ' (saturated)' : '')
+    + (l.subtracted || key === 'intensity' ? '' : ' (background kept)'), 'name', 'end');
 }
 
 function hoverProfiles(el, r, ax, key) {

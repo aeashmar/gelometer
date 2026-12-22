@@ -33,6 +33,8 @@ def test_setup_analyze_export(web, gels, tmp_path):
     assert None in r['mw'] and r['calibration']['r2'] > 0.99
     out = web.post('/api/export', json=dict(session=s, folder=str(tmp_path/'o'))).json()
     assert 'session.json' in out['files']
+    raw = web.post('/api/export/raw', json=dict(session=s, folder=str(tmp_path/'r')))
+    assert raw.json()['path'] == str(tmp_path/'r'/'profiles_raw.csv')
     back = web.get('/api/session', params=dict(path=str(tmp_path/'o'/'session.json'))).json()
     assert back['session'] == s
     once = web.post('/api/flip/gel', json=s).json()['session']

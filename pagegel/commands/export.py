@@ -13,13 +13,24 @@ def default_folder(s):
     return p.parent/(p.stem+'_analysis')
 
 
+def export_raw(s, folder=None, read=read_gel):
+    """Write only the raw profiles. Returns the path."""
+    return tables.write_raw(_make(s, folder)/'profiles_raw.csv', analyze(s, read))
+
+
+def _make(s, folder):
+    out = Path(folder) if folder else default_folder(s)
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
 def export(s, folder=None, read=read_gel):
     """Analyze the session and write tables, figures and the session itself.
     Files of the same names are replaced. Returns (paths, result)."""
     r = analyze(s, read)
-    out = Path(folder) if folder else default_folder(s)
-    out.mkdir(parents=True, exist_ok=True)
+    out = _make(s, folder)
     done = [tables.write_profiles(out/'profiles.csv', r),
+            tables.write_raw(out/'profiles_raw.csv', r),
             tables.write_imagej(out/'profiles_imagej.csv', r)]
     done += figures.draw_gel(out/'gel', r, gel_image(s, read).pixels)
     if r.calibration is not None:

@@ -22,7 +22,8 @@ def _write(path, header, rows, digits=5):
 
 def write_profiles(path, result):
     """Distance, apparent weight, and each lane's intensity (as in the image)
-    and background-subtracted signal."""
+    and net signal, from which the background is subtracted unless the lane is
+    set to keep it."""
     head, cols = ['distance_mm', 'mw_kda'], [result.dist, result.mw()]
     if result.ladder is not None:
         head.append('ladder signal'); cols.append(result.ladder)
@@ -30,6 +31,16 @@ def write_profiles(path, result):
         head += [x.name+' intensity', x.name+' net']
         cols += [x.intensity, x.net]
     return _write(path, head, zip(*[map(float, c) for c in cols]), 6)
+
+
+def write_raw(path, result):
+    """Distance, apparent weight, and the intensity of the ladder and each lane
+    as in the images: averaged across the lane and otherwise unprocessed."""
+    head, cols = ['distance_mm', 'mw_kda'], [result.dist, result.mw()]
+    if result.ladder_intensity is not None:
+        head.append('ladder'); cols.append(result.ladder_intensity)
+    for x in result.lanes: head.append(x.name); cols.append(x.intensity)
+    return _write(path, head, zip(*[map(float, c) for c in cols]), 7)
 
 
 def write_imagej(path, result):
@@ -56,11 +67,12 @@ def write_fractions(path, result):
     """One row per lane: percentage, area and peak weight of each species."""
     names = result.session.species
     head = ['lane']+['%s (%%)' % n for n in names]+['%s area' % n for n in names]
-    head += ['%s peak (kDa)' % n for n in names]+['spikes removed', 'saturated rows']
+    head += ['%s peak (kDa)' % n for n in names]
+    head += ['background subtracted', 'spikes removed', 'saturated rows']
     rows = []
     for x in result.lanes:
         b = x.bands
         peaks = [float(result.calibration.mw(p[0])) if p else None for p in b.peaks]
         rows.append([x.name, *map(float, b.percent), *map(float, b.areas), *peaks,
-                     x.spikes, x.saturated])
+                     'yes' if x.subtracted else 'no', x.spikes, x.saturated])
     return _write(path, head, rows)

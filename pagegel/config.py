@@ -21,8 +21,7 @@ class Config:
     hampel_k: float = 4.0             # threshold in robust standard deviations
     hampel_floor: float = 1.0         # smallest deviation scale, 0-255 units
 
-    # ---- background
-    background: bool = True
+    # ---- background (each lane states whether it is subtracted)
     background_mm: float = 6.0        # must exceed the widest band's base
 
     # ---- calibration

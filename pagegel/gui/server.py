@@ -15,6 +15,7 @@ Endpoints, all under http://127.0.0.1:<port>:
   /api/image, /api/imageinfo  a gel as PNG; its size and contrast presets
   /api/setup                  propose a session for a gel (and ladder image)
   /api/find/<what>            redetect lanes, ladder, markers or placement
+  /api/export/raw             write only the raw profiles
   /api/flip/<which>           mirror the gel or the ladder image
   /api/landmarks              ladder placement from matching points
   /api/analyze                profiles, calibration and band fractions
@@ -34,7 +35,7 @@ from fastapi.responses import (FileResponse, HTMLResponse, PlainTextResponse,
 from ..algorithm.registration import from_landmarks
 from ..commands import align, setup
 from ..commands.analyze import analyze
-from ..commands.export import default_folder, export
+from ..commands.export import default_folder, export, export_raw
 from ..commands.images import flip
 from ..config import Config, DEFAULT_LADDER, LADDERS
 from ..files.preview import contrast_presets, png
@@ -42,7 +43,7 @@ from ..files.session import read_session
 from ..files.tiff import read_gel
 from ..utility.data import Session, Warn
 
-REV = '2'          # bump when server.py or the static files change
+REV = '3'          # bump when server.py or the static files change
 STATIC = Path(__file__).resolve().parent/'static'
 IMAGE_EXT = {'.tif', '.tiff'}
 LOOPBACK = {'127.0.0.1', 'localhost', '::1', 'testserver'}
@@ -251,6 +252,12 @@ def _add_analysis_routes(app):
         paths, _ = export(s, q.get('folder') or None, read_cached)
         return dict(folder=str(paths[0].parent), files=[p.name for p in paths])
 
+    @app.post('/api/export/raw')
+    @_reported
+    def write_raw(q: dict):
+        s = Session.from_dict(q['session'])
+        return dict(path=str(export_raw(s, q.get('folder') or None, read_cached)))
+
     @app.get('/api/session')
     @_reported
     def load(path: str):
@@ -285,7 +292,7 @@ def to_json(r):
         lanes.append(dict(
             name=x.name, intensity=_list(x.intensity, 3), signal=_list(x.signal, 3),
             background=_list(x.background, 3), net=_list(x.net, 3),
-            spikes=x.spikes, saturated=x.saturated,
+            subtracted=x.subtracted, spikes=x.spikes, saturated=x.saturated,
             bands=None if b is None else dict(
                 bounds=_list(b.bounds), percent=_list(b.percent, 2),
                 areas=_list(b.areas), peaks=[

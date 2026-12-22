@@ -1,6 +1,8 @@
 'use strict';
 // The lists of lanes and of species.
 
+const keepsBackground = (lane) => lane.background === false;
+
 function syncLanes() {
   const s = state.session;
   if (!s) return;
@@ -10,6 +12,7 @@ function syncLanes() {
     <td>${i + 1}</td>
     <td><input class="control" data-i="${i}" data-k="name" value="${esc(x.name)}" aria-label="Name of lane ${i + 1}"></td>
     <td><select class="control" data-i="${i}" data-k="max_n" aria-label="Largest species in lane ${i + 1}">${max(x.max_n)}</select></td>
+    <td><input type="checkbox" data-i="${i}" data-k="background" ${keepsBackground(x) ? '' : 'checked'} aria-label="Remove background from lane ${i + 1}"></td>
     <td><button class="x" data-del="${i}" aria-label="Remove lane ${i + 1}">×</button></td></tr>`));
   fill('#species-rows', s.species.map((n, i) => `<tr>
     <td><span class="dot" style="background:${speciesColor(i)}"></span></td>
@@ -17,6 +20,10 @@ function syncLanes() {
     <td><input class="control num" type="number" step="any" data-i="${i}" data-k="bound" value="${s.bounds_kda[i]}" aria-label="Lower limit"></td>
     <td><input class="control num" type="number" step="any" data-i="${i + 1}" data-k="bound" value="${s.bounds_kda[i + 1]}" aria-label="Upper limit"></td>
     <td><button class="x" data-del="${i}" aria-label="Remove ${esc(n)}">×</button></td></tr>`));
+  const kept = s.lanes.filter(keepsBackground).length, all = $('#background-all');
+  all.checked = !kept;
+  all.indeterminate = kept > 0 && kept < s.lanes.length;
+  all.disabled = !s.lanes.length;
   const w = s.lanes.length ? s.lanes.map(x => x.x1 - x.x0).sort((a, b) => a - b)[s.lanes.length >> 1] : '';
   put('#lane-width', w && Math.round(w));
 }
@@ -31,6 +38,7 @@ function fill(id, rows) {
 
 $('#lane-rows').onchange = (e) => {
   const { i, k } = e.target.dataset, v = e.target.value;
+  if (k === 'background') { const on = e.target.checked; edit(s => { s.lanes[i].background = on; }); return; }
   edit(s => { s.lanes[i][k] = k === 'max_n' ? (v ? +v : null) : v.trim() || 'Lane ' + (+i + 1); });
 };
 $('#lane-rows').onclick = (e) => {
@@ -40,6 +48,10 @@ $('#lane-rows').onclick = (e) => {
   state.sel = { kind: 'lane', i: row.rowIndex - 1 };
   $$('#lane-rows tr').forEach(r => r.classList.toggle('sel', r === row));
   drawView();
+};
+$('#background-all').onchange = (e) => {
+  const on = e.target.checked;
+  edit(s => s.lanes.forEach(x => { x.background = on; }));
 };
 $('#lane-width').onchange = (e) => {
   const w = +e.target.value;

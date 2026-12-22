@@ -9,14 +9,14 @@ from ..utility.data import LadderLane, Marker, Warn
 from .images import gel_image, ladder_image
 
 
-def _dark(img): return bool(np.median(img.pixels) > 127)
+def is_dark_on_light(img): return bool(np.median(img.pixels) > 127)
 
 
 def ladder_signal(s, read=read_gel):
     """The ladder image on the gel's pixel grid, bands positive. Where it does
     not reach, its typical background."""
     img = ladder_image(s, read)
-    sig = signal_image(img.pixels, _dark(img))
+    sig = signal_image(img.pixels, is_dark_on_light(img))
     if s.transform is None: raise ValueError('the ladder image is not placed yet')
     shape = gel_image(s, read).shape
     return R.warp(sig, s.transform, shape, fill=float(np.median(sig)))
@@ -32,7 +32,7 @@ def align(s, read=read_gel):
     image. Returns messages, including how well the placement matches."""
     cfg = Config.from_dict(s.settings)
     gel, img = gel_image(s, read), ladder_image(s, read)
-    sig = signal_image(img.pixels, _dark(img))
+    sig = signal_image(img.pixels, is_dark_on_light(img))
     scale = _scale(s, img)
     um = s.um_per_px*scale
     h, w = img.shape

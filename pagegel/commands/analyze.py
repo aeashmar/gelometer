@@ -10,8 +10,8 @@ from ..algorithm.profiles import (columns, hampel, lane_profile,
 from ..config import Config
 from ..files.tiff import read_gel
 from ..utility.data import FULL, Session
-from .align import ladder_signal
-from .images import gel_image
+from .align import is_dark_on_light, ladder_signal
+from .images import gel_image, ladder_image
 
 
 @dataclass
@@ -19,8 +19,9 @@ class LaneResult:
     name: str
     intensity: np.ndarray         # as in the image, 0-255
     signal: np.ndarray            # bands positive, spikes removed
-    background: np.ndarray
+    background: np.ndarray        # zero if it is not subtracted
     net: np.ndarray               # signal less background
+    subtracted: bool
     spikes: int
     saturated: int                # rows in which the band reaches the limit
     bands: Optional[Bands] = None
@@ -32,6 +33,7 @@ class Result:
     dist: np.ndarray              # mm from the top of the analyzed rows
     lanes: list
     ladder: Optional[np.ndarray]  # ladder profile, bands positive
+    ladder_intensity: Optional[np.ndarray]    # the same as in its image
     calibration: Optional[Calibration]
     warnings: list = field(default_factory=list)
 
@@ -65,7 +67,8 @@ def analyze(s, read=read_gel):
         if x.saturated:
             warn.append('%s: a band is saturated, so its area is underestimated '
                         'and the other bands\u2019 percentages are too high.' % x.name)
-    return Result(s, dist, lanes, _ladder_profile(s, sig, top, bottom, read), cal, warn)
+    ladder, intensity = _ladder_profile(s, sig, top, bottom, read)
+    return Result(s, dist, lanes, ladder, intensity, cal, warn)
 
 
 def _calibrate(s, top, dx, cfg, warn):
@@ -108,22 +111,24 @@ def _lane(lane, pixels, sig, top, bottom, dist, bounds, cfg):
     if cfg.despike:
         half = max(2, int(round(cfg.hampel_half_mm/dx)))
         y, n = hampel(y, half, cfg.hampel_k, cfg.hampel_floor)
-    base = rolling_background(y, cfg.background_mm/dx) if cfg.background \
+    base = rolling_background(y, cfg.background_mm/dx) if lane.background \
         else np.zeros_like(y)
     a, b = columns(lane.x0, lane.x1, sig.shape[1])
     # A few pixels at the limit are dust; a tenth of the width is a band.
     full = (sig[top:bottom, a:b] >= FULL-0.5).mean(axis=1) >= 0.1
     bands = None if bounds is None else integrate_bands(
         dist, y-base, bounds, cfg.refine_mm, lane.max_n, cfg.smooth_points)
-    return LaneResult(lane.name, raw, y, base, y-base, n,
-                      int(full.sum()) if full.sum() >= 3 else 0, bands)
+    return LaneResult(lane.name, raw, y, base, y-base, lane.background,
+                      n, int(full.sum()) if full.sum() >= 3 else 0, bands)
 
 
 def _ladder_profile(s, sig, top, bottom, read):
-    lane = s.ladder_lane
-    if lane is None: return None
+    """The ladder with its bands positive, and as intensity in its image."""
+    lane, dark = s.ladder_lane, s.dark_bands
+    if lane is None: return None, None
     if lane.source == 'ladder':
-        if not s.ladder or s.transform is None: return None
+        if not s.ladder or s.transform is None: return None, None
         sig = ladder_signal(s, read)
+        dark = is_dark_on_light(ladder_image(s, read))
     p = lane_profile(sig, lane.x0, lane.x1, top, bottom, 'median')
-    return FULL-p if lane.polarity == 'light' else p
+    return FULL-p if lane.polarity == 'light' else p, FULL-p if dark else p

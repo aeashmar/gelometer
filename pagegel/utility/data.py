@@ -35,6 +35,7 @@ class Lane:
     x0: float                     # left and right edge, gel pixels
     x1: float
     max_n: Optional[int] = None   # number of species quantified; None: all
+    background: bool = True       # subtract the background from this lane
 
     @staticmethod
     def numbered(n):
@@ -84,6 +85,10 @@ class Session:
     def from_dict(cls, d):
         s = cls(**{f.name: d[f.name] for f in fields(cls) if f.name in d})
         s.lanes = [_make(Lane, x) for x in s.lanes]
+        # Earlier sessions had one background setting for the whole gel.
+        s.settings = dict(s.settings)
+        if s.settings.pop('background', True) is False:
+            for x in s.lanes: x.background = False
         s.markers = [_make(Marker, x) for x in s.markers]
         if s.ladder_lane is not None:
             s.ladder_lane = _make(LadderLane, s.ladder_lane)

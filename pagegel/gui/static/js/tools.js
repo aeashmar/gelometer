@@ -75,7 +75,7 @@ const START = {
     return { screen: (cx, cy) => { state.view.x = v.x + cx - sx; state.view.y = v.y + cy - sy; } };
   },
   lane: (x) => drawBox(x, (a, b) => edit(s => {
-    s.lanes.push({ name: 'Lane ' + (s.lanes.length + 1), x0: a, x1: b, max_n: null });
+    s.lanes.push({ name: 'Lane ' + (s.lanes.length + 1), x0: a, x1: b, max_n: null, background: true });
     s.lanes.sort((p, q) => p.x0 - q.x0);
   })),
   ladderlane: (x) => drawBox(x, (a, b) => {

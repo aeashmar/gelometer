@@ -79,8 +79,10 @@
         <div class="btns"><button class="ghost-btn" id="find-lanes">Detect</button>
           <button class="ghost-btn" data-tool="lane">Add</button></div></div>
       <table class="rows"><thead><tr><th></th><th>Name</th>
-        <th title="Largest species quantified in this lane">Up to</th><th></th></tr></thead>
+        <th title="Largest species quantified in this lane">Up to</th>
+        <th title="Remove the background from this lane">Bkg.</th><th></th></tr></thead>
         <tbody id="lane-rows"></tbody></table>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="background-all">Remove background from all lanes</label>
       <label style="margin-top:8px">Width of every lane (px)
         <input class="control" id="lane-width" type="number" min="1" step="1"></label>
     </div>
@@ -104,8 +106,7 @@
           <label>Background width (mm)<input class="control" type="number" step="0.5" min="0.5" data-set="background_mm"></label>
           <label>Boundary search (mm)<input class="control" type="number" step="0.1" min="0" data-set="refine_mm"></label>
         </div>
-        <label class="check" style="margin-top:10px"><input type="checkbox" data-set="background">Subtract background</label>
-        <label class="check"><input type="checkbox" data-set="despike">Remove dust spikes</label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" data-set="despike">Remove dust spikes</label>
       </details>
     </div>
 
@@ -148,6 +149,7 @@
           <label class="inline">Against<select class="control" id="ch-x"><option value="mw">Apparent MW</option><option value="dist">Distance</option></select></label>
           <label class="inline">Show<select class="control" id="ch-y"><option value="net">Net signal</option><option value="signal">Signal and background</option><option value="intensity">Raw intensity</option></select></label>
           <label class="inline">Scale<select class="control" id="ch-scale"><option value="each">Per lane</option><option value="shared">Shared</option></select></label>
+          <button class="ghost-btn" id="export-raw" title="Intensity of every lane as in the image, against distance and MW. Saved to the export folder." disabled>Save raw CSV</button>
         </div></div>
       <div id="profiles"><p class="note">Profiles appear here once lanes are placed.</p></div>
     </div>

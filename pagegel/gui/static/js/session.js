@@ -75,6 +75,7 @@ function put(id, v) {
 function syncControls() {
   const s = state.session;
   $('#export').disabled = !s;
+  $('#export-raw').disabled = !s || !s.lanes.length;
   if (!s) return;
   put('#um', +s.um_per_px.toFixed(4));
   put('#dark', s.dark_bands ? '1' : '');

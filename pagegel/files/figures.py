@@ -109,7 +109,8 @@ def draw_profiles(stem, r):
         peak = max(float(lane.net[use].max()), 1.0)
         ax.set_ylim(-0.03*peak, 1.28*peak)
         ax.set_yticks([])
-        ax.text(0.995, 0.86, lane.name+('*' if lane.saturated else ''), ha='right',
+        ax.text(0.995, 0.86, lane.name+('*' if lane.saturated else '')
+                + ('\u2020' if not lane.subtracted else ''), ha='right',
                 va='top', transform=ax.transAxes, fontsize=9)
         _bare(ax, 'left')
     if calibrated:
@@ -119,8 +120,11 @@ def draw_profiles(stem, r):
         _weight_axis(axes[-1].xaxis, c.kda)
     label = 'Apparent molecular weight (kDa)' if calibrated else \
         'Migration distance (mm)'
-    axes[-1].set_xlabel(label+('\n* saturated band; its share is underestimated'
-                               if any(v.saturated for v in r.lanes) else ''))
+    if any(v.saturated for v in r.lanes):
+        label += '\n* saturated band; its share is underestimated'
+    if not all(v.subtracted for v in r.lanes):
+        label += '\n\u2020 background not subtracted; areas include it'
+    axes[-1].set_xlabel(label)
     fig.supylabel('Net signal (scaled per lane)', fontsize=9)
     return _save(fig, stem)
 

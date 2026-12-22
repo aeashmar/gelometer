@@ -77,6 +77,9 @@ Afterwards, `conda activate pagegel` and `pagegel gui` are enough.
 3. Check the markers and lanes on the gel and drag anything that is off. Every
    change recalculates the results, and **Undo** (Cmd+Z) reverses it.
 4. Name the lanes. **Up to** limits a lane to its smallest species, e.g. dimer.
+   Clear **Bkg.** to keep a lane's background, or use **Remove background from all
+   lanes** below the list. Areas and percentages of a lane that keeps it include the
+   gel itself, so do not compare them with those of the other lanes.
 5. **Save tables, figures and session**.
 
 | To | Do |
@@ -100,7 +103,8 @@ Written to `<gel name>_analysis/` beside the gel unless another folder is given.
 
 | File | Contents |
 |---|---|
-| `profiles.csv` | distance (mm), apparent MW (kDa, within the ladder's range), and intensity and net signal of every lane |
+| `profiles.csv` | distance (mm), apparent MW (kDa, within the ladder's range), and intensity and net signal of every lane (net of background, unless the lane keeps it) |
+| `profiles_raw.csv` | distance, apparent MW, and the intensity of the ladder and every lane as in the image: averaged across the lane, with no dust or background removal. **Save raw CSV** above the profiles writes only this file |
 | `profiles_imagej.csv` | the layout of the ImageJ export (`Distance_(microns)`, `ladder`, lanes), for existing notebooks |
 | `band_fractions.csv` | percentage, area and peak MW of each species |
 | `ladder_calibration.csv` | marker distances and deviation from the fit |
