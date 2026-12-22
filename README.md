@@ -5,6 +5,8 @@ SDS-PAGE gels. The ladder can be on the gel, including as the faint light bands
 an unstained ladder leaves on a stain-free gel, or in a separate image that is
 aligned to the gel.
 
+Gels must be imaged using a proper gel imager for quantitative data to be reliable.
+
 ## Install
 
 pagegel needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
