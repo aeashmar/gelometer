@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 import tifffile
 
-from pagegel.cli import main
-from pagegel.config import Config
-from pagegel.files.session import read_session
-from pagegel.files.tiff import read_gel
+from gelometer.cli import main
+from gelometer.config import Config
+from gelometer.files.session import read_session
+from gelometer.files.tiff import read_gel
 
 
 def test_bit_depths_agree_and_keep_precision(tmp_path):
@@ -37,7 +37,7 @@ def test_pixel_size(tmp_path, kw, want):
 
 def test_unsupported_images_are_refused(tmp_path):
     tifffile.imwrite(tmp_path/'a.tif', np.zeros((8, 8), np.float32))
-    with pytest.raises(ValueError, match='float32'): read_gel(tmp_path/'a.tif')
+    with pytest.raises(ValueError, match='8-bit or 16-bit'): read_gel(tmp_path/'a.tif')
 
 
 def test_config_converts_and_ignores():

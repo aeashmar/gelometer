@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pagegel.commands.analyze import analyze
-from pagegel.commands.export import export
-from pagegel.commands.setup import new_session
-from pagegel.files.tiff import read_gel
-from pagegel.utility.data import Lane, LadderLane, Marker, Session
+from gelometer.commands.analyze import analyze
+from gelometer.commands.export import export
+from gelometer.commands.setup import new_session
+from gelometer.files.tiff import read_gel
+from gelometer.utility.data import Lane, LadderLane, Marker, Session
 
 DATA = Path(__file__).parents[1]/'example_data'
 GEL = DATA/'EDA-bLG-SDS-PAGE_StainFree.tif'
@@ -77,7 +77,7 @@ def test_clipped_copies_of_real_bands_are_recovered(lane):
 
 def test_automatic_analysis_of_the_raw_images_is_close():
     s, said = new_session(GEL, LADDER)
-    assert 'bands matched' in said[0]
+    assert 'aligned with the gel' in said[0]
     r = analyze(s)
     assert len(r.lanes) == 6 and r.calibration.r2 > 0.997
     for x, n in list(zip(r.lanes, COLUMNS))[1:]:          # bLG is saturated

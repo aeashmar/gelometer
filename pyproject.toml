@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pagegel"
+name = "gelometer"
 version = "1.0.0"
 description = "Lane profiles, ladder calibration and band quantification for SDS-PAGE gels"
 requires-python = ">=3.10"
@@ -20,13 +20,13 @@ gui = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
 dev = ["pytest>=7.4", "ruff>=0.4", "httpx>=0.27"]
 
 [project.scripts]
-pagegel = "pagegel.cli:main"
+gelometer = "gelometer.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["pagegel*"]
+include = ["gelometer*"]
 
 [tool.setuptools.package-data]
-"pagegel.gui" = ["static/*", "static/js/*"]
+"gelometer.gui" = ["static/*", "static/js/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).parents[1]/'pagegel'
+ROOT = Path(__file__).parents[1]/'gelometer'
 STATIC = ROOT/'gui'/'static'
 
 # What each folder may import from, besides itself. `config` holds only
@@ -47,7 +47,7 @@ def test_folders_import_only_what_they_may(folder):
     for path in (ROOT/folder).glob('*.py'):
         inside, outside = imports(path.read_text(), folder)
         assert not inside-MAY_IMPORT[folder]-{folder}, path.name
-        assert 'pagegel' not in outside, path.name
+        assert 'gelometer' not in outside, path.name
 
 
 def test_calculations_do_not_use_files():
@@ -61,7 +61,7 @@ def test_calculations_do_not_use_files():
 
 def test_the_page_loads_each_of_its_scripts_once():
     page = (STATIC/'index.html').read_text()
-    loaded = re.findall(r'<script src="/js/([^"]+)"', page)
+    loaded = re.findall(r'<script src="js/([^"]+)"', page)
     assert sorted(loaded) == sorted(p.name for p in (STATIC/'js').glob('*.js'))
     assert loaded[0] == 'common.js'
-    assert page.index('/app.js"') > max(page.index('/js/'+f) for f in loaded)
+    assert page.index('"app.js"') > max(page.index('"js/'+f) for f in loaded)

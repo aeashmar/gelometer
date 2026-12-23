@@ -1,4 +1,4 @@
-# pagegel
+# gelometer
 
 Quantifies lane profiles, apparent molecular weights, and band fractions from raw `.tif` images of
 SDS-PAGE gels. The ladder can be on the gel, including as the faint light bands
@@ -7,9 +7,25 @@ aligned to the gel.
 
 Gels must be imaged using a proper gel imager for quantitative data to be reliable.
 
+## In the browser
+
+The web version, <https://aeashmar.github.io/gelometer/>, needs no installation. It
+runs the same Python code inside the browser (with [Pyodide](https://pyodide.org)),
+so images are analyzed on your computer and are not uploaded. The first visit
+downloads about 25 MB, and exporting figures another 9 MB; both are then cached.
+
+It differs from the local version in its files only: images are chosen with the
+browser's file picker, and **Download tables, figures and session** saves a `.zip`
+that also holds the images. **Open session…** reads that `.zip`, or a `session.json`
+selected together with its images. Unsaved work is lost when the page is closed or
+reloaded.
+
+The version is shown at the top of the page and saved in `session.json`. The page is
+not listed by search engines, but anyone with the address can use it.
+
 ## Install
 
-pagegel needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
+gelometer needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
 have it, install it with `brew install python@3.12` (for MacOS) or from
 [python.org](https://www.python.org/downloads/).
 
@@ -17,14 +33,14 @@ Download the project files from GitHub, then launch the program (see below).
 
 ## Launch
 
-Double-click **`pagegel.command`** in the `pagegel` folder. A Terminal window opens,
+Double-click **`gelometer.command`** in the `gelometer` folder. A Terminal window opens,
 and then the program opens in your default web browser. Keep the Terminal window open while you
-work; close it to stop pagegel. Export first, because unsaved work is lost.
+work; close it to stop gelometer. Export first, because unsaved work is lost.
 
-Or from a terminal, in the `pagegel` folder:
+Or from a terminal, in the `gelometer` folder:
 
 ```bash
-./pagegel.command
+./gelometer.command
 ```
 
 If the browser does not open, go to the address shown in the Terminal window,
@@ -33,27 +49,27 @@ uploaded anywhere.
 
 ### With conda
 
-To have a `pagegel` command that works from any folder, use a conda environment
+To have a `gelometer` command that works from any folder, use a conda environment
 instead of the launcher:
 
 ```bash
-cd pagegel
-conda create -n pagegel python=3.12
-conda activate pagegel
+cd gelometer
+conda create -n gelometer python=3.12
+conda activate gelometer
 pip install -e ".[gui]"
-pagegel gui
+gelometer gui
 ```
 
-Afterwards, `conda activate pagegel` and `pagegel gui` are enough.
+Afterwards, `conda activate gelometer` and `gelometer gui` are enough.
 
 ### If it does not start
 
-- **macOS blocks `pagegel.command`.** Try to open it once, then allow it under
+- **macOS blocks `gelometer.command`.** Try to open it once, then allow it under
   System Settings > Privacy & Security > Open Anyway. Alternatively, run
-  `./pagegel.command` from a terminal.
+  `./gelometer.command` from a terminal.
 - **Installation failed.** Check the Python version and the internet connection,
   delete the `.venv` folder, and launch again.
-- **`No module named 'pagegel'`** from the `pagegel` command. Files in a `.venv` on a
+- **`No module named 'gelometer'`** from the `gelometer` command. Files in a `.venv` on a
   synced Desktop can be marked hidden, and Python 3.12 and later ignore a hidden
   `.pth` file. Use the launcher, or a conda environment.
 
@@ -62,12 +78,11 @@ Afterwards, `conda activate pagegel` and `pagegel gui` are enough.
 1. **Browse…** to the gel. Lanes, the analyzed range and a ladder on the gel are
    detected at once.
 2. If the ladder was imaged separately, **Browse…** to that image. It is aligned
-   using the faint ladder on the gel, and a message states how many bands matched
-   and how closely.
+   using the faint ladder on the gel, and a message says whether that worked.
 3. Check the markers and lanes on the gel and drag anything that is off. Every
    change recalculates the results, and **Undo** (Cmd+Z) reverses it.
 4. Name the lanes. **Up to** limits a lane to its smallest species, e.g. dimer.
-   Clear **Bkg.** to keep a lane's background, or use **Remove background from all
+   Clear **Background?** to keep a lane's background, or use **Remove background from all
    lanes** below the list. Areas and percentages of a lane that keeps it include the
    gel itself, so do not compare them with those of the other lanes.
 5. **Save tables, figures and session**.
@@ -94,7 +109,7 @@ Written to `<gel name>_analysis/` beside the gel unless another folder is given.
 | File | Contents |
 |---|---|
 | `profiles.csv` | distance (mm), apparent MW (kDa, within the ladder's range), and intensity and net signal of every lane (net of background, unless the lane keeps it); for a lane with a saturated band, also the net signal with its estimated peak |
-| `profiles_raw.csv` | distance, apparent MW, and the intensity of the ladder and every lane as in the image: averaged across the lane, with no dust or background removal. **Save raw CSV** above the profiles writes only this file |
+| `profiles_raw.csv` | distance, apparent MW, and the intensity of the ladder and every lane as in the image: averaged across the lane, with no dust or background removal. **Save lane profiles as CSV** below the profiles writes only this file |
 | `profiles_imagej.csv` | the layout of the ImageJ export (`Distance_(microns)`, `ladder`, lanes), for existing notebooks |
 | `band_fractions.csv` | percentage, area and peak MW of each species; for a saturated lane these use the estimated peak, and the measured percentages follow |
 | `ladder_calibration.csv` | marker distances and deviation from the fit |
@@ -105,12 +120,12 @@ Intensities are on a 0-255 scale without rounding, so 16-bit precision is kept.
 
 ## Command line
 
-From the `pagegel` folder. In a conda environment, use `pagegel` in place of
-`.venv/bin/python -m pagegel`.
+From the `gelometer` folder. In a conda environment, use `gelometer` in place of
+`.venv/bin/python -m gelometer`.
 
 ```bash
-.venv/bin/python -m pagegel run --gel gel.tif --ladder ladder.tif --names bLG 3x-EDA 9x-EDA
-.venv/bin/python -m pagegel export --session gel_analysis/session.json
+.venv/bin/python -m gelometer run --gel gel.tif --ladder ladder.tif --names bLG 3x-EDA 9x-EDA
+.venv/bin/python -m gelometer export --session gel_analysis/session.json
 ```
 
 Add `--flip-gel` or `--flip-ladder` to `run` to mirror an image.
@@ -139,13 +154,16 @@ Band intensities are measured as an average across the lane, with an optional Ha
 
 ## Code layout
 
-| Folder in `pagegel/` | Contents |
+| Folder in `gelometer/` | Contents |
 |---|---|
 | `commands/` | what the program does, one module per action: setup, align, analyze, export, and images (reading and flipping) |
 | `algorithm/` | the calculations: profiles, lanes, ladder, registration, calibration, bands |
 | `files/` | reading images and sessions; writing tables, figures and previews |
-| `gui/` | the local server and its page (`static/`, one script per part of the page) |
+| `gui/` | the page (`static/`, one script per part of the page), what it can ask for (`handlers.py`), and the two ways it asks: the local server (`server.py`) and the web version (`web.py`) |
 | `utility/` | data types shared by the other folders |
+
+`web/` holds the rest of the web version: `worker.js` runs Python, `bridge.js` connects
+the page to it, and `build.py` assembles the site.
 
 `cli.py` and `config.py` (every setting, and the ladder presets) are at the top.
 Modules in `algorithm/` import only from `algorithm/` and `utility/` and do not read
@@ -154,5 +172,17 @@ or write files. `tests/test_layout.py` checks these rules.
 ```bash
 .venv/bin/python -m pip install pytest httpx ruff
 .venv/bin/python -m pytest -q
-.venv/bin/ruff check pagegel tests
+.venv/bin/ruff check gelometer tests web
+```
+
+### Publishing the web version
+
+Every push to `main` runs the tests and, if they pass, publishes the site
+(`.github/workflows/pages.yml`). This needs **Settings > Pages > Source: GitHub
+Actions**. The tests that use `example_data/` are skipped there, so run them locally
+before pushing a change to the calculations. To try the site locally:
+
+```bash
+.venv/bin/python web/build.py
+.venv/bin/python -m http.server --directory dist 8000
 ```

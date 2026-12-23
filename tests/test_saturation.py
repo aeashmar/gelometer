@@ -4,11 +4,11 @@ import dataclasses
 import numpy as np
 import pytest
 
-from pagegel.algorithm.saturation import restore, saturated_runs, split_gaussian
-from pagegel.commands.analyze import analyze
-from pagegel.commands.export import export
-from pagegel.commands.setup import new_session
-from pagegel.files.tiff import read_gel
+from gelometer.algorithm.saturation import restore, saturated_runs, split_gaussian
+from gelometer.commands.analyze import analyze
+from gelometer.commands.export import export
+from gelometer.commands.setup import new_session
+from gelometer.files.tiff import read_gel
 
 X = np.arange(200.)
 
@@ -53,7 +53,9 @@ def stretched(gels):
 def test_estimates_approach_the_unsaturated_gel(stretched):
     s, read = stretched
     true, seen = analyze(s).lanes, analyze(s, read)
-    assert all('estimated' in w for w in seen.warnings) and len(seen.warnings) == 5
+    # One message for all the lanes.
+    assert len(seen.warnings) == 1 and 'an estimate of their peaks' in seen.warnings[0]
+    assert all(x.name in seen.warnings[0] for x in seen.lanes)
     for t, x in zip(true, seen.lanes):
         assert x.saturated and not t.saturated and t.estimated is None
         off = np.abs(x.bands.percent-t.bands.percent).max()
@@ -73,7 +75,7 @@ def test_it_can_be_switched_off_and_is_exported(stretched, tmp_path):
     s, read = stretched
     off = analyze(dataclasses.replace(s, settings={'estimate_saturated': False}), read)
     assert all(x.estimated is None and x.measured is None for x in off.lanes)
-    assert 'underestimated' in off.warnings[0]
+    assert 'too low' in off.warnings[0]
     export(s, tmp_path, read)
     text = (tmp_path/'band_fractions.csv').read_text('utf-8-sig')
     assert 'Monomer measured (%)' in text and text.count(',estimated,') == 5

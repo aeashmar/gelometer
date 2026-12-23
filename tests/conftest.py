@@ -6,7 +6,7 @@ import pytest
 import tifffile
 from scipy.ndimage import gaussian_filter
 
-from pagegel.algorithm import registration as R
+from gelometer.algorithm import registration as R
 
 KDA = [250, 150, 100, 75, 50, 37, 25, 20, 15, 10]
 UM = 65.0

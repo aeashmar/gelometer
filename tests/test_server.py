@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pagegel.gui import server
+from gelometer.gui import server
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def web(tmp_path): return TestClient(server.create_app(root=tmp_path))
 
 
 def test_page_and_revision(web):
-    assert 'pagegel' in web.get('/').text
+    assert 'gelometer' in web.get('/').text
     js = web.get('/app.js').text
     assert re.search(r"APP_REV = '(.+?)'", js).group(1) == web.get('/api/health').json()['rev']
     for f in ('/app.css', '/andrew-brand.css', '/andrew-theme.js', '/js/viewer.js'):
@@ -66,7 +66,7 @@ def test_browse_and_upload(web, tmp_path):
     names = [e['name'] for e in web.get('/api/browse').json()['entries']]
     assert names == ['sub', 'a.tif']
     r = web.post('/api/upload', files=dict(file=('../../x.tif', io.BytesIO(b'1'))))
-    assert Path(r.json()['path']).parent == (tmp_path/'.pagegel_uploads').resolve()
+    assert Path(r.json()['path']).parent == (tmp_path/'.gelometer_uploads').resolve()
     assert web.post('/api/upload', files=dict(file=('x.sh', io.BytesIO(b'1')))).status_code == 400
 
 

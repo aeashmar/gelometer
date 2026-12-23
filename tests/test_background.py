@@ -4,12 +4,12 @@ import csv
 import numpy as np
 import pytest
 
-from pagegel.algorithm.profiles import lane_profile
-from pagegel.commands.analyze import analyze
-from pagegel.commands.export import export, export_raw
-from pagegel.commands.images import gel_image
-from pagegel.commands.setup import new_session
-from pagegel.utility.data import Session
+from gelometer.algorithm.profiles import lane_profile
+from gelometer.commands.analyze import analyze
+from gelometer.commands.export import export, export_raw
+from gelometer.commands.images import gel_image
+from gelometer.commands.setup import new_session
+from gelometer.utility.data import Session
 
 
 def table(path):

@@ -3,13 +3,13 @@ import numpy as np
 import pytest
 
 from conftest import AREAS, KDA, ROWS, UM
-from pagegel.algorithm import registration as R
-from pagegel.algorithm.calibration import fit_calibration
-from pagegel.algorithm.ladder import detect_markers
-from pagegel.algorithm.profiles import hampel, rolling_background
-from pagegel.commands.analyze import analyze
-from pagegel.commands.setup import new_session
-from pagegel.utility.data import Warn
+from gelometer.algorithm import registration as R
+from gelometer.algorithm.calibration import fit_calibration
+from gelometer.algorithm.ladder import detect_markers
+from gelometer.algorithm.profiles import hampel, rolling_background
+from gelometer.commands.analyze import analyze
+from gelometer.commands.setup import new_session
+from gelometer.utility.data import Warn
 
 
 @pytest.fixture(scope='module')
@@ -28,7 +28,7 @@ def test_lanes_and_rows_are_found(gels, session):
 
 def test_ladder_image_is_placed(gels, session):
     s, said = session
-    assert 'bands matched' in said[0], said
+    assert 'aligned with the gel' in said[0], said
     # Compared down the ladder lane, the only place where it matters.
     pts = R.apply(R.invert(gels.true), [(105, y) for y in ROWS])
     np.testing.assert_allclose(R.apply(s.transform, pts)[:, 1], ROWS, atol=3)
@@ -62,8 +62,8 @@ def test_missing_ladder_image_match_is_reported(gels, tmp_path):
     blank = write_tif(tmp_path/'blank.tif', rng.normal(5, 1, (1100, 1200)))
     s, said = new_session(gels.gel, blank)
     assert isinstance(said[0], Warn)
-    assert s.markers == [] and 'No ladder lane' in said[0]
-    assert any('No calibration' in w for w in analyze(s).warnings)
+    assert s.markers == [] and 'No ladder detected' in said[0]
+    assert any('at least two ladder markers' in w for w in analyze(s).warnings)
 
 
 def test_placements_compose_and_landmarks_recover_them():

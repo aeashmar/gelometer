@@ -4,11 +4,11 @@ import copy
 import numpy as np
 import tifffile
 
-from pagegel.cli import main
-from pagegel.commands.analyze import analyze
-from pagegel.commands.images import flip, gel_image
-from pagegel.commands.setup import new_session
-from pagegel.files.session import read_session
+from gelometer.cli import main
+from gelometer.commands.analyze import analyze
+from gelometer.commands.images import flip, gel_image
+from gelometer.commands.setup import new_session
+from gelometer.files.session import read_session
 
 
 def mirrored(path, out):
@@ -48,9 +48,9 @@ def test_unnamed_lanes_are_numbered_left_to_right_again(gels):
 def test_flipping_a_mirrored_gel_lets_the_ladder_image_align(gels, tmp_path):
     s, _ = new_session(gels.gel, gels.ladder)
     m, said = new_session(mirrored(gels.gel, tmp_path/'m.tif'), gels.ladder)
-    assert 'not aligned' in said[0] and 'flip' in said[0]
+    assert 'Couldn\u2019t align' in said[0] and 'Flip' in said[0]
     said = flip(m, 'gel')
-    assert 'bands matched' in said[0]
+    assert 'aligned with the gel' in said[0]
     np.testing.assert_allclose(gel_image(m).pixels, gel_image(s).pixels)
     np.testing.assert_allclose([k.y for k in m.markers], [k.y for k in s.markers], atol=1)
 
@@ -60,7 +60,7 @@ def test_both_images_can_be_flipped(gels):
     want = [k.y for k in s.markers]
     flip(s, 'gel')
     said = flip(s, 'ladder')
-    assert 'bands matched' in said[0]
+    assert 'aligned with the gel' in said[0]
     np.testing.assert_allclose([k.y for k in s.markers], want, atol=2)
 
 
