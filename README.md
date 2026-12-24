@@ -11,65 +11,7 @@ Gels must be imaged using a proper gel imager using appropriate settings for qua
 
 The web version, <https://aeashmar.github.io/gelometer/>, needs no installation. It
 runs the same Python code inside the browser (with [Pyodide](https://pyodide.org)),
-so images and their associated data remain on your device and are never uploaded to an external server.
-
-It differs from the local version in its files only: images are chosen with the
-browser's file picker, and **Download tables, figures and session** saves a `.zip`
-that also holds the images. **Open session…** reads that `.zip`, or a `session.json`
-selected together with its images. Unsaved work is lost when the page is closed or
-reloaded.
-
-
-## Install and run locally (advanced users)
-### Install
-
-Running gelometer locally requires a Mac with Python 3.10 or later (`python3 --version`). If you do not
-have it, install it with `brew install python@3.12` (for MacOS) or from
-[python.org](https://www.python.org/downloads/).
-
-Download the project files from GitHub, then launch the program (see below).
-
-### Launch
-
-Double-click **`gelometer.command`** in the `gelometer` folder. A Terminal window opens,
-and then the program opens in your default web browser. Keep the Terminal window open while you
-work; close it to stop gelometer. Export first, because unsaved work is lost.
-
-Or from a terminal, in the `gelometer` folder:
-
-```bash
-./gelometer.command
-```
-
-If the browser does not open, go to the address shown in the Terminal window,
-normally <http://127.0.0.1:8790>. Gels are analyzed on your computer and are not
-uploaded anywhere.
-
-### With conda
-
-To have a `gelometer` command that works from any folder, use a conda environment
-instead of the launcher:
-
-```bash
-cd gelometer
-conda create -n gelometer python=3.12
-conda activate gelometer
-pip install -e ".[gui]"
-gelometer gui
-```
-
-Afterwards, `conda activate gelometer` and `gelometer gui` are enough.
-
-### If it does not start
-
-- **macOS blocks `gelometer.command`.** Try to open it once, then allow it under
-  System Settings > Privacy & Security > Open Anyway. Alternatively, run
-  `./gelometer.command` from a terminal.
-- **Installation failed.** Check the Python version and the internet connection,
-  delete the `.venv` folder, and launch again.
-- **`No module named 'gelometer'`** from the `gelometer` command. Files in a `.venv` on a
-  synced Desktop can be marked hidden, and Python 3.12 and later ignore a hidden
-  `.pth` file. Use the launcher, or a conda environment.
+so images and their associated data remain on your device and are never uploaded to an external server. Data can be saved for use later. Unsaved work is lost when the page is closed or reloaded.
 
 ## Use
 
@@ -172,6 +114,59 @@ or write files. `tests/test_layout.py` checks these rules.
 .venv/bin/python -m pytest -q
 .venv/bin/ruff check gelometer tests web
 ```
+
+
+## Install and run locally (advanced users)
+### Install
+
+Running gelometer locally requires a Mac with Python 3.10 or later (`python3 --version`). If you do not
+have it, install it with `brew install python@3.12` (for MacOS) or from
+[python.org](https://www.python.org/downloads/).
+
+Download the project files from GitHub, then launch the program (see below).
+
+### Launch
+
+Double-click **`gelometer.command`** in the `gelometer` folder. A Terminal window opens,
+and then the program opens in your default web browser. Keep the Terminal window open while you
+work; close it to stop gelometer. Export first, because unsaved work is lost.
+
+Or from a terminal, in the `gelometer` folder:
+
+```bash
+./gelometer.command
+```
+
+If the browser does not open, go to the address shown in the Terminal window,
+normally <http://127.0.0.1:8790>. Gels are analyzed on your computer and are not
+uploaded anywhere.
+
+### With conda
+
+To have a `gelometer` command that works from any folder, use a conda environment
+instead of the launcher:
+
+```bash
+cd gelometer
+conda create -n gelometer python=3.12
+conda activate gelometer
+pip install -e ".[gui]"
+gelometer gui
+```
+
+Afterwards, `conda activate gelometer` and `gelometer gui` are enough.
+
+### If it does not start
+
+- **macOS blocks `gelometer.command`.** Try to open it once, then allow it under
+  System Settings > Privacy & Security > Open Anyway. Alternatively, run
+  `./gelometer.command` from a terminal.
+- **Installation failed.** Check the Python version and the internet connection,
+  delete the `.venv` folder, and launch again.
+- **`No module named 'gelometer'`** from the `gelometer` command. Files in a `.venv` on a
+  synced Desktop can be marked hidden, and Python 3.12 and later ignore a hidden
+  `.pth` file. Use the launcher, or a conda environment.
+
 
 ### Publishing the web version
 
