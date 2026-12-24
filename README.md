@@ -5,14 +5,13 @@ SDS-PAGE gels. The ladder can be on the gel, including as the faint light bands
 an unstained ladder leaves on a stain-free gel, or in a separate image that is
 aligned to the gel.
 
-Gels must be imaged using a proper gel imager for quantitative data to be reliable.
+Gels must be imaged using a proper gel imager using appropriate settings for quantitative data to be reliable. Review the manual for your gel imager for more information.
 
-## In the browser
+## Running in the browser (easiest)
 
 The web version, <https://aeashmar.github.io/gelometer/>, needs no installation. It
 runs the same Python code inside the browser (with [Pyodide](https://pyodide.org)),
-so images are analyzed on your computer and are not uploaded. The first visit
-downloads about 25 MB, and exporting figures another 9 MB; both are then cached.
+so images and their associated data remain on your device and are never uploaded to an external server.
 
 It differs from the local version in its files only: images are chosen with the
 browser's file picker, and **Download tables, figures and session** saves a `.zip`
@@ -20,18 +19,17 @@ that also holds the images. **Open session…** reads that `.zip`, or a `session
 selected together with its images. Unsaved work is lost when the page is closed or
 reloaded.
 
-The version is shown at the top of the page and saved in `session.json`. The page is
-not listed by search engines, but anyone with the address can use it.
 
-## Install
+## Install and run locally (advanced users)
+### Install
 
-gelometer needs a Mac with Python 3.10 or later (`python3 --version`). If you do not
+Running gelometer locally requires a Mac with Python 3.10 or later (`python3 --version`). If you do not
 have it, install it with `brew install python@3.12` (for MacOS) or from
 [python.org](https://www.python.org/downloads/).
 
 Download the project files from GitHub, then launch the program (see below).
 
-## Launch
+### Launch
 
 Double-click **`gelometer.command`** in the `gelometer` folder. A Terminal window opens,
 and then the program opens in your default web browser. Keep the Terminal window open while you
@@ -102,7 +100,7 @@ only centered, the program says so, and it must be placed by hand or by landmark
 When a faint ladder is read directly, check the lowest marker in particular: small
 markers can appear dark, not light, on a stain-free gel.
 
-## Output
+## Outputs
 
 Written to `<gel name>_analysis/` beside the gel unless another folder is given.
 
@@ -118,7 +116,7 @@ Written to `<gel name>_analysis/` beside the gel unless another folder is given.
 
 Intensities are on a 0-255 scale without rounding, so 16-bit precision is kept.
 
-## Command line
+## Running via command line
 
 From the `gelometer` folder. In a conda environment, use `gelometer` in place of
 `.venv/bin/python -m gelometer`.
